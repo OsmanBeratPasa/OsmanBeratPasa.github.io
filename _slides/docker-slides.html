@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Docker and Containers</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #14213d;
+    --muted: #5c677d;
+    --paper: #f7f5f0;
+    --accent: #1d6fa5;
+    --accent-soft: #dcebf5;
+    --warm: #c8553d;
+    --line: #d9d4c7;
+  }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: #888; }
+  .slide {
+    width: 1280px; height: 720px; background: var(--paper);
+    position: relative; overflow: hidden; page-break-after: always;
+    padding: 72px 96px; display: flex; flex-direction: column;
+  }
+  .slide:last-child { page-break-after: auto; }
+  .num { position: absolute; right: 48px; bottom: 32px; font-size: 18px; color: var(--muted); }
+  .tag { position: absolute; left: 96px; bottom: 32px; font-size: 18px; color: var(--muted); letter-spacing: .04em; }
+  .bar { position: absolute; left: 0; top: 0; width: 14px; height: 100%; background: var(--accent); }
+  h1 { font-size: 64px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
+  h2 { font-size: 50px; line-height: 1.15; font-weight: 700; margin-bottom: 40px; letter-spacing: -.01em; }
+  p, li { font-size: 32px; line-height: 1.45; }
+  ul { list-style: none; }
+  ul li { padding-left: 40px; position: relative; margin-bottom: 18px; }
+  ul li::before { content: ""; position: absolute; left: 4px; top: 18px; width: 14px; height: 14px; background: var(--accent); border-radius: 3px; }
+  .big { font-size: 44px; line-height: 1.35; font-weight: 600; }
+  .muted { color: var(--muted); }
+  .accent { color: var(--accent); }
+  .warm { color: var(--warm); }
+  code, pre { font-family: Consolas, "Courier New", monospace; }
+  pre { background: var(--ink); color: #f1efe8; font-size: 30px; line-height: 1.55; padding: 32px 40px; border-radius: 10px; }
+  pre .c { color: #8fb8d6; }
+  .center { margin: auto 0; }
+
+  /* title slide */
+  .title { background: var(--ink); color: var(--paper); justify-content: center; }
+  .title .bar { background: var(--warm); }
+  .title h1 { font-size: 88px; }
+  .title p { color: #b8c1d1; font-size: 30px; margin-top: 28px; }
+  .title .who { margin-top: 64px; font-size: 28px; color: var(--paper); }
+
+  /* boxes */
+  .row { display: flex; gap: 40px; align-items: stretch; }
+  .card { flex: 1; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 32px 36px; }
+  .card h3 { font-size: 34px; margin-bottom: 14px; }
+  .card p { font-size: 28px; }
+
+  /* stack diagram */
+  .stacks { display: flex; gap: 96px; justify-content: center; margin-top: 4px; }
+  .stack { width: 440px; display: flex; flex-direction: column; gap: 10px; }
+  .stack .label { font-size: 30px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+  .layer { border-radius: 8px; text-align: center; font-size: 24px; padding: 12px 8px; }
+  .apps { display: flex; gap: 10px; }
+  .apps > div { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .l-app { background: var(--accent); color: #fff; font-weight: 600; }
+  .l-os { background: var(--warm); color: #fff; }
+  .l-eng { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+  .l-base { background: #e6e1d6; color: var(--ink); }
+
+  /* flow */
+  .flow { display: flex; align-items: center; gap: 24px; margin-top: 10px; }
+  .flow .step { flex: 1; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 28px; text-align: center; }
+  .flow .step b { display: block; font-size: 36px; margin-bottom: 8px; }
+  .flow .step span { font-size: 26px; color: var(--muted); }
+  .flow .arrow { font-size: 48px; color: var(--accent); }
+
+  .cmd { display: flex; gap: 32px; align-items: baseline; margin-bottom: 30px; }
+  .cmd code { font-size: 34px; background: var(--ink); color: #f1efe8; padding: 10px 22px; border-radius: 8px; min-width: 470px; }
+  .cmd span { font-size: 30px; }
+
+  .src li { font-size: 26px; line-height: 1.4; margin-bottom: 22px; }
+  .src li small { display: block; font-size: 20px; color: var(--muted); word-break: break-all; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <div class="bar"></div>
+  <h1>Docker and Containers</h1>
+  <p>How to make your app run the same on every computer</p>
+  <div class="who">Osman Berat Paşa · Computer Engineering</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="bar"></div>
+  <h2>“It works on my machine!”</h2>
+  <ul>
+    <li>My app runs on my laptop.</li>
+    <li>It does <span class="warm">not</span> run on my friend’s laptop or on the server.</li>
+    <li>Why? Different operating system, different versions, missing libraries.</li>
+  </ul>
+  <div class="tag">The problem</div><div class="num">2</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="bar"></div>
+  <h2>The idea: put everything in one box</h2>
+  <p class="big center">Put the app <span class="accent">and</span> everything it needs<br>(code, runtime, libraries, settings)<br>into one box. Then move the box.</p>
+  <div class="tag">The idea</div><div class="num">3</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="bar"></div>
+  <h2>What is a container?</h2>
+  <p class="big">A container is an <span class="accent">isolated process</span> on your computer. It has all the files it needs to run.</p>
+  <p class="muted" style="margin-top:40px">It does not see other apps. Other apps do not see it.</p>
+  <div class="tag">Definition</div><div class="num">4</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="bar"></div>
+  <h2 style="margin-bottom:28px">Container vs. virtual machine</h2>
+  <div class="stacks">
+    <div class="stack">
+      <div class="label">Virtual machine</div>
+      <div class="apps">
+        <div><div class="layer l-app">App A</div><div class="layer l-os">Guest OS</div></div>
+        <div><div class="layer l-app">App B</div><div class="layer l-os">Guest OS</div></div>
+      </div>
+      <div class="layer l-eng">Hypervisor</div>
+      <div class="layer l-base">Host OS + hardware</div>
+    </div>
+    <div class="stack">
+      <div class="label">Container</div>
+      <div class="apps">
+        <div><div class="layer l-app">App A</div></div>
+        <div><div class="layer l-app">App B</div></div>
+      </div>
+      <div class="layer l-eng">Docker Engine</div>
+      <div class="layer l-base">Host OS + hardware</div>
+    </div>
+  </div>
+  <p style="margin-top:34px;text-align:center">Containers share the host OS, so they are <b>smaller</b> and <b>start faster</b>.</p>
+  <div class="tag">Comparison</div><div class="num">5</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="bar"></div>
+  <h2>Image: the recipe</h2>
+  <ul>
+    <li>An <b>image</b> is a read-only template.</li>
+    <li>It has the files and settings for the app.</li>
+    <li>You can download ready images, for example <code>mysql</code> or <code>php</code>.</li>
+  </ul>
+  <div class="tag">Image</div><div class="num">6</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="bar"></div>
+  <h2>Image → container</h2>
+  <div class="flow">
+    <div class="step"><b>Image</b><span>the recipe</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>Container</b><span>the running app</span></div>
+  </div>
+  <p style="margin-top:56px">One image can start <b>many</b> containers.<br>Like a <span class="accent">class</span> and its <span class="accent">objects</span> in Java.</p>
+  <div class="tag">Image and container</div><div class="num">7</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="bar"></div>
+  <h2>Dockerfile: how to build an image</h2>
+  <pre><span class="c"># start from a ready image: PHP + Apache</span>
+FROM php:8.3-apache
+
+<span class="c"># add the MySQL driver</span>
+RUN docker-php-ext-install pdo_mysql</pre>
+  <p style="margin-top:32px">A text file with steps. This is from my own project.</p>
+  <div class="tag">Dockerfile</div><div class="num">8</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="bar"></div>
+  <h2>Three basic commands</h2>
+  <div class="cmd"><code>docker build -t myapp .</code><span>make an image</span></div>
+  <div class="cmd"><code>docker run myapp</code><span>start a container</span></div>
+  <div class="cmd"><code>docker ps</code><span>list running containers</span></div>
+  <div class="tag">Commands</div><div class="num">9</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="bar"></div>
+  <h2>My example: a web project</h2>
+  <div class="row">
+    <div class="card"><h3 class="accent">web</h3><p>PHP + Apache<br>built from my Dockerfile</p></div>
+    <div class="card"><h3 class="accent">db</h3><p>MySQL 8<br>a ready image</p></div>
+  </div>
+  <p style="margin-top:40px">One command starts both: <code style="font-size:30px">docker compose up -d</code><br>I did not install PHP or MySQL on my laptop.</p>
+  <div class="tag">My experience</div><div class="num">10</div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="bar"></div>
+  <h2>Good sides and limits</h2>
+  <div class="row">
+    <div class="card"><h3 class="accent">Good</h3><p>Same app on every computer<br>Starts in seconds<br>Easy to share</p></div>
+    <div class="card"><h3 class="warm">Limits</h3><p>Takes time to learn<br>Data is lost if you delete<br>the container (use volumes)<br>Less isolation than a VM</p></div>
+  </div>
+  <div class="tag">Pros and cons</div><div class="num">11</div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="bar"></div>
+  <h2>Summary</h2>
+  <ul>
+    <li>A container = app + everything it needs.</li>
+    <li>Dockerfile → image → container.</li>
+    <li>No more “it works on my machine”.</li>
+  </ul>
+  <div class="tag">Summary</div><div class="num">12</div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="bar"></div>
+  <h2>Sources</h2>
+  <ol class="src" style="padding-left:34px">
+    <li>Merkel, D. (2014). Docker: Lightweight Linux Containers for Consistent Development and Deployment. <i>Linux Journal</i>.<small>linuxjournal.com/content/docker-lightweight-linux-containers-consistent-development-and-deployment</small></li>
+    <li>Docker Docs. What is a container?<small>docs.docker.com/learn/content/what-is-a-container/</small></li>
+    <li>Docker Docs. Write your first Dockerfile.<small>docs.docker.com/learn/content/write-your-first-dockerfile/</small></li>
+    <li>AWS. What’s the Difference Between Docker and a VM?<small>aws.amazon.com/compare/the-difference-between-docker-vm/</small></li>
+  </ol>
+  <div class="num">13</div>
+</section>
+
+<!-- 14 -->
+<section class="slide title">
+  <div class="bar"></div>
+  <h1>Thank you!</h1>
+  <p>Questions?</p>
+</section>
+
+</body>
+</html>
